@@ -25,6 +25,15 @@ const Input = ({ label, ...p }) => (
   <label className="op-field"><span>{label}</span><div className="op-in"><input {...p} /></div></label>
 );
 
+const Select = ({ label, options, ...p }) => (
+  <label className="op-field"><span>{label}</span><div className="op-in">
+    <select {...p} style={{ width: '100%', border: 0, background: 'transparent', padding: 12, fontSize: 16 }}>
+      <option value="">Select</option>
+      {options.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return <option key={v} value={v}>{t}</option>; })}
+    </select>
+  </div></label>
+);
+
 function Password({ label, ...p }) {
   const [show, setShow] = useState(false);
   return (
@@ -68,6 +77,24 @@ export function Login() {
   );
 }
 
+// Extra details saved with the account and shown to admin under "Sign-up details": [key, label, type or options, required]
+const EXTRA = [
+  ['middle_name', 'Middle name'],
+  ['date_of_birth', 'Date of birth', 'date', true],
+  ['gender', 'Gender', ['Male', 'Female'], true],
+  ['nationality', 'Nationality', ['Nigerian', 'Ghanaian', 'British', 'American', 'Other'], true],
+  ['occupation', 'Occupation', ['Employed', 'Self-employed', 'Student', 'Unemployed', 'Retired'], true],
+  ['country_of_residence', 'Country of residence', [['NG', 'Nigeria'], ['GH', 'Ghana'], ['GB', 'United Kingdom'], ['US', 'United States']], true],
+  ['state', 'State / Province', 'text', true],
+  ['city', 'City', 'text', true],
+  ['postal_code', 'Postal code'],
+  ['address', 'Residential address', 'text', true],
+  ['kin_name', 'Next of kin: full name', 'text', true],
+  ['kin_email', 'Next of kin: email', 'email'],
+  ['kin_phone', 'Next of kin: phone', 'tel', true],
+  ['kin_relationship', 'Next of kin: relationship', 'text', true],
+];
+
 export function Signup() {
   const [f, setF] = useState({ name: '', email: '', phone: '', password: '', confirm: '', agree: false });
   const [busy, setBusy] = useState(false);
@@ -88,6 +115,8 @@ export function Signup() {
     e.preventDefault();
     if (!f.name.trim()) return setMsg('Enter your full name.');
     if (!f.email) return setMsg('Enter your email.');
+    const missing = EXTRA.find(([k, , , req]) => req && !(f[k] || '').trim());
+    if (missing) return setMsg('Fill in: ' + missing[1] + '.');
     if (f.password.length < 6) return setMsg('Password must be at least 6 characters.');
     if (f.password !== f.confirm) return setMsg('Passwords do not match.');
     if (!f.agree) return setMsg('Accept the terms to continue.');
@@ -96,10 +125,11 @@ export function Signup() {
     const free = await emailIsFree(f.email.trim());
     if (free === false) { setBusy(false); return setMsg(DUP_MSG); }
 
+    const extra = Object.fromEntries(EXTRA.map(([k]) => [k, (f[k] || '').trim()]));
     const { data, error } = await supabase.auth.signUp({
       email: f.email.trim(),
       password: f.password,
-      options: { data: { full_name: f.name.trim(), phone: f.phone.trim() } },
+      options: { data: { full_name: f.name.trim(), phone: f.phone.trim(), ...extra } },
     });
     setBusy(false);
     if (error) {
@@ -123,12 +153,15 @@ export function Signup() {
   }
 
   return (
-    <Shell title="Create account" sub="Open your Glade account in a minute."
+    <Shell title="Create account" sub="Open your Glade account."
       foot={<>Already have an account? <a href="#/login">Log in</a></>}>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} noValidate>
         <Input label="Full name" autoComplete="name" placeholder="As on your ID" value={f.name} onChange={set('name')} />
         <Input label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onChange={set('email')} />
         <Input label="Phone number" type="tel" autoComplete="tel" placeholder="+234 801 234 5678" value={f.phone} onChange={set('phone')} />
+        {EXTRA.map(([k, label, type]) => Array.isArray(type)
+          ? <Select key={k} label={label} options={type} value={f[k] || ''} onChange={set(k)} />
+          : <Input key={k} label={label} type={type || 'text'} value={f[k] || ''} onChange={set(k)} />)}
         <Password label="Password" autoComplete="new-password" placeholder="At least 6 characters" value={f.password} onChange={set('password')} />
         <Password label="Confirm password" autoComplete="new-password" placeholder="Repeat password" value={f.confirm} onChange={set('confirm')} />
         <label className="op-check"><input type="checkbox" checked={f.agree} onChange={set('agree')} /><span>I agree to the Terms and Privacy Policy</span></label>
