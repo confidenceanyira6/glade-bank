@@ -1,16 +1,24 @@
-.ad{max-width:760px;margin:0 auto;padding:12px;color:#0b1f4b;overflow-wrap:anywhere}
-.ad header{display:flex;justify-content:space-between;align-items:center;font-size:20px}
-.ad nav{display:flex;gap:6px;margin:10px 0}
-.ad nav button{flex:1;padding:10px;border:0;border-radius:10px;background:#eef1f7;font-weight:600}
-.ad nav button.on{background:#0b1f4b;color:#fff}
-.ad-card{display:block;width:100%;box-sizing:border-box;background:#fff;border:1px solid #e1e6f0;border-radius:14px;padding:14px;margin:10px 0;text-align:left;color:inherit}
+.ad{max-width:760px;margin:0 auto;padding:12px;color:#141005;overflow-wrap:anywhere;min-height:100vh;box-sizing:border-box}
+.ad header{display:flex;gap:14px;align-items:center}
+.ad-burger{background:#0b0b0b;color:#e8c547;border:0;border-radius:12px;width:46px;height:46px;font-size:22px}
+.ad aside{position:fixed;top:0;bottom:0;left:0;width:270px;max-width:80vw;background:linear-gradient(180deg,#17130a,#0b0b0b);color:#e8c547;padding:18px 12px;overflow-y:auto;transform:translateX(-100%);transition:transform .2s;visibility:hidden;z-index:30}
+.ad aside.on{transform:none;visibility:visible}
+.ad aside h3{margin:4px 12px 16px}
+.ad aside button{display:flex;gap:14px;width:100%;padding:13px 12px;border:0;border-radius:12px;background:none;color:#f4ecd2;font-size:16px;text-align:left}
+.ad aside button.on{background:linear-gradient(135deg,#f0d060,#a87f00);color:#0b0b0b}
+.ad aside i,.ad-stat i{font-style:normal;width:24px;text-align:center}
+.ad-shade{position:fixed;inset:0;background:#0008;z-index:20}
+.ad-card{display:block;width:100%;box-sizing:border-box;background:#fff;border:1px solid #efe3bd;border-radius:16px;padding:16px;margin:10px 0;text-align:left;color:inherit;font-size:15px}
 .ad-row span,.ad-row small,.ad-row b{display:block}
-.ad input,.ad select{display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 10px;border:1px solid #cfd6e4;border-radius:8px;font-size:16px}
-.ad-btn{background:#0f7a3d;color:#fff;border:0;border-radius:8px;padding:10px 16px;margin:4px 4px 4px 0;font-weight:600}
-.ad-btn.alt{background:#eef1f7;color:#0b1f4b}
+.ad-stat{display:flex;gap:16px;align-items:center}
+.ad-stat i{font-size:24px;background:#faf0cc;border-radius:14px;width:54px;line-height:54px}
+.ad-stat b{display:block;font-size:28px}
+.ad input,.ad select{display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 10px;border:1px solid #dccf9f;border-radius:8px;font-size:16px}
+.ad-btn{background:linear-gradient(135deg,#f0d060,#a87f00);color:#0b0b0b;border:0;border-radius:8px;padding:10px 16px;margin:4px 4px 4px 0;font-weight:700}
+.ad-btn.alt{background:#f3ecd6}
 .ad-btn:disabled{opacity:.5}
 .ad-msg{background:#fff6d6;padding:10px;border-radius:8px}
-.ad-rec{border-top:1px solid #e1e6f0;padding:8px 0;font-size:13px}
-.ad-rec small{color:#66708a}
+.ad-rec{border-top:1px solid #efe3bd;padding:8px 0;font-size:13px}
+.ad-rec small{color:#7a6d45}
 .welcome>a,.welcome .badges>div:first-child{display:none}
-.gl-fab{position:fixed;right:14px;bottom:88px;background:#0f7a3d;color:#fff;padding:10px 14px;border-radius:24px;font-size:13px;text-decoration:none;z-index:9}
+.gl-fab{position:fixed;right:14px;bottom:88px;background:#0b0b0b;color:#e8c547;padding:10px 14px;border-radius:24px;font-size:13px;text-decoration:none;z-index:9}
