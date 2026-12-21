@@ -1,0 +1,16 @@
+.ad{max-width:760px;margin:0 auto;padding:12px;color:#0b1f4b;overflow-wrap:anywhere}
+.ad header{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+.ad nav{display:flex;gap:6px;margin:10px 0}
+.ad nav button{flex:1;padding:10px;border:0;border-radius:10px;background:#eef1f7;font-weight:600}
+.ad nav button.on{background:#0b1f4b;color:#fff}
+.ad-card{display:block;width:100%;box-sizing:border-box;background:#fff;border:1px solid #e1e6f0;border-radius:14px;padding:14px;margin:10px 0;text-align:left;color:inherit}
+.ad-row span,.ad-row small,.ad-row b{display:block}
+.ad input,.ad select{display:block;width:100%;box-sizing:border-box;padding:10px;margin:6px 0 10px;border:1px solid #cfd6e4;border-radius:8px;font-size:16px}
+.ad-btn{background:#0f7a3d;color:#fff;border:0;border-radius:8px;padding:10px 16px;margin:4px 4px 4px 0;font-weight:600}
+.ad-btn.alt{background:#eef1f7;color:#0b1f4b}
+.ad-btn:disabled{opacity:.5}
+.ad-msg{background:#fff6d6;padding:10px;border-radius:8px}
+.ad-rec{border-top:1px solid #e1e6f0;padding:8px 0;font-size:13px}
+.ad-rec small{color:#66708a}
+.welcome>a,.welcome .badges>div:first-child{display:none}
+.gl-fab{position:fixed;right:14px;bottom:88px;background:#0f7a3d;color:#fff;padding:10px 14px;border-radius:24px;font-size:13px;text-decoration:none;z-index:9}
