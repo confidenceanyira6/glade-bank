@@ -21,15 +21,18 @@ const Kyc = pick(() => import('./settings/Pages.jsx'), 'Kyc');
 const Cards = pick(() => import('./cards/CustomerCards.jsx'));
 const Admin = pick(() => import('./admin/Admin.jsx'));
 const Withdraw = pick(() => import('./admin/Withdraw.jsx'));
+const Chat = pick(() => import('./admin/Chat.jsx'));
+const AdminHome = () => <><Admin /><a className="gl-fab" style={{ bottom: 20 }} href="#/chats">Customer chats</a></>;
+const Chats = () => <Chat staff />;
 
 // OPay-style full-screen pages. They take precedence over the old mock pages.
 const NEW = {
   login: Login, signup: Signup, local: LocalTransfer, accounts: Wallets, intl: Wallets, move: Move, exchange: Exchange,
   personal: Personal, security: Security, twofa: TwoFA, notify: Notify, currency: Currency, kyc: Kyc, verify: Kyc,
-  admin: Admin, withdraw: Withdraw,
+  admin: AdminHome, withdraw: Withdraw, support: Chat, chats: Chats,
 };
 // Remaining pages that still live in Extra.jsx (loaded on demand, inside the phone frame).
-const OLD = ['bills', 'statements', 'limits', 'support', 'forgot'];
+const OLD = ['bills', 'statements', 'limits', 'forgot'];
 function Old({ k }) {
   const [P, setP] = useState(null);
   useEffect(() => { import('./Extra.jsx').then(m => setP(() => m.PAGES[k] || null)); }, [k]);
