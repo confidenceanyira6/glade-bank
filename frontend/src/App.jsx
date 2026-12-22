@@ -8,7 +8,6 @@ import { supabase } from './auth/supabase.js';
 import { CODES, COUNTRIES, FLAG, rateFor, currencyOfCountry } from './currencies.js';
 import './mybank/mybank.css';
 
-// GLADE — UI MOCKUP. Local demo data only. No backend calls.
 // Currencies, countries and (placeholder) rates live in ./currencies.js
 // No sample transactions. Real transactions come from the ledger once they are wired in.
 const TX = [];
@@ -20,13 +19,12 @@ const Logo = ({ sub }) => <div className="logo"><svg width="34" height="34" view
 const Fld = ({ l, ic, opts, ...p }) => <label className="field"><span>{l}</span><div className="inp">{ic && <i>{ic}</i>}{opts ? <select {...p}>{opts.map(o => <option key={o}>{o}</option>)}</select> : <input {...p} />}</div></label>;
 const Steps = ({ n, t }) => <div className="steps">{Array.from({ length: t }, (_, i) => <React.Fragment key={i}>{i > 0 && <div className={'l ' + (i < n ? 'on' : '')} />}<div className={'s ' + (i < n ? 'on' : '')}>{i + 1}</div></React.Fragment>)}</div>;
 const Top = ({ t, go, to = 'home', bell = true }) => <div className="top"><button className="back" onClick={() => go(to)}>←</button><h2>{t}</h2>{bell ? <button className="back" onClick={() => go('notifs')}>🔔</button> : <span />}</div>;
-const Banner = () => <div className="demo">DEMO MODE — simulated data, no real money moves</div>;
 
 function Welcome({ go }) {
   return <div className="welcome"><div className="top" style={{ padding: 0 }}><Logo /><span>☰</span></div><h1>Bank Smarter.<br />Live Better.</h1><p style={{ opacity: .85 }}>Send money, receive payments, invest and grow — all in one place.</p>
     <button className="btn" onClick={() => go('reg')}>Get Started →</button><p>Already have an account? <a href="#/login" style={{ color: '#e8c547' }}>Sign in</a></p>
     <div className="badges"><div><i>🛡</i>Licensed & Regulated</div><div><i>🔒</i>256-bit Encryption</div><div><i>🌍</i>Global Coverage</div></div>
-    <a href="#" style={{ color: '#c9b97a', textAlign: 'center', marginTop: 16, fontSize: 12 }} onClick={e => { e.preventDefault(); go('admin'); }}>Open Admin Console (mockup)</a></div>;
+    <a href="#" style={{ color: '#c9b97a', textAlign: 'center', marginTop: 16, fontSize: 12 }} onClick={e => { e.preventDefault(); go('admin'); }}>Open Admin Console</a></div>;
 }
 
 function Register({ go }) {
@@ -51,14 +49,14 @@ function Transfer({ go }) {
   const fee = 15, rate = ratio('NGN', f.cur), get = Math.max(0, f.amt - fee);
   // Recipient fields per payout route (Maplerad: NGN bank transfer, USD via FEDWIRE/ACH, Francophone mobile money).
   const dyn = { 'United States': ['ABA / Routing number', 'Account number'], Nigeria: ['NUBAN account number', 'Bank code'], Cameroon: ['Mobile money number', 'Mobile money operator code'] }[f.country] || ['Account number'];
-  if (s === 5) return <><Top t="Transfer Tracking" go={go} /><div className="pad"><div className="card"><span className="tag w">SIMULATED · Processing</span><h3>{f.amt} {f.cur} to {f.name || 'Recipient'}</h3><p>Ref: GB-DEMO-48213</p><p>Draft → Awaiting payment → <b>Processing</b> → Completed</p><small>No real transfer occurred. Demonstration only.</small></div><button className="btn" onClick={() => go('home')}>Back to Home</button></div></>;
+  if (s === 5) return <><Top t="Transfer Tracking" go={go} /><div className="pad"><div className="card"><span className="tag w">Processing</span><h3>{f.amt} {f.cur} to {f.name || 'Recipient'}</h3><p>Ref: GB-48213</p><p>Draft → Awaiting payment → <b>Processing</b> → Completed</p></div><button className="btn" onClick={() => go('home')}>Back to Home</button></div></>;
   return <><Top t="International Transfer" go={go} /><div className="pad"><Steps n={s} t={4} />
     {s === 1 && <><h3 style={{ margin: '0 0 4px', color: 'var(--navy)' }}>Transfer Details</h3><Fld l="From account" ic="🏦" value={f.from} onChange={set('from')} opts={FROM} /><a href="#/accounts" style={{ fontSize: 13, fontWeight: 600 }}>View my international accounts →</a><Fld l="Country" ic={FLAG[f.country]} value={f.country} onChange={setCountry} opts={COUNTRIES} /><Fld l="Currency" ic={FLAG[f.cur]} value={f.cur} onChange={set('cur')} opts={CODES} /><Fld l="Transfer Method" ic="🏦" opts={['Bank Transfer', 'Mobile wallet']} /><Fld l="Amount to send" type="number" value={f.amt} onChange={set('amt')} />
-      <div className="card"><div className="kv"><span>Exchange Rate (demo)</span><b>₦{rate.toFixed(2)} / {f.cur}</b></div><div className="kv"><span>Transfer Fee</span><b>{fee.toFixed(2)}</b></div><div className="kv"><span>You Receive</span><b>{get} {f.cur}</b></div><div className="kv"><span>Estimated Delivery</span><b>1-3 Business Days</b></div></div></>}
+      <div className="card"><div className="kv"><span>Exchange Rate</span><b>₦{rate.toFixed(2)} / {f.cur}</b></div><div className="kv"><span>Transfer Fee</span><b>{fee.toFixed(2)}</b></div><div className="kv"><span>You Receive</span><b>{get} {f.cur}</b></div><div className="kv"><span>Estimated Delivery</span><b>1-3 Business Days</b></div></div></>}
     {s === 2 && <><h3>Recipient</h3><Fld l="Full name" value={f.name} onChange={set('name')} /><Fld l="Email" /><Fld l="Phone" /><Fld l="Address" /><Fld l="Purpose" opts={['Personal expenses', 'Family support', 'Education', 'Business payment', 'Other']} /></>}
     {s === 3 && <><h3>Bank Details</h3><Fld l="Bank name" />{dyn.map(d => <Fld key={d} l={d} />)}</>}
-    {s === 4 && <><h3>Confirm</h3><div className="card"><div className="kv"><span>From</span><b>{f.from}</b></div><div className="kv"><span>To</span><b>{f.name || '—'}</b></div><div className="kv"><span>Country</span><b>{FLAG[f.country]} {f.country}</b></div><div className="kv"><span>Send</span><b>{f.amt} {f.cur}</b></div><div className="kv"><span>Fee</span><b>{fee}</b></div><div className="kv"><span>Recipient gets</span><b>{get} {f.cur}</b></div><span className="tag w">Demo transaction</span></div></>}
-    <button className="btn" onClick={() => setS(s + 1)}>{s === 4 ? 'Confirm & Submit (demo)' : 'Continue →'}</button>{s > 1 && <button className="btn alt" onClick={() => setS(s - 1)}>Back</button>}</div></>;
+    {s === 4 && <><h3>Confirm</h3><div className="card"><div className="kv"><span>From</span><b>{f.from}</b></div><div className="kv"><span>To</span><b>{f.name || '—'}</b></div><div className="kv"><span>Country</span><b>{FLAG[f.country]} {f.country}</b></div><div className="kv"><span>Send</span><b>{f.amt} {f.cur}</b></div><div className="kv"><span>Fee</span><b>{fee}</b></div><div className="kv"><span>Recipient gets</span><b>{get} {f.cur}</b></div></div></>}
+    <button className="btn" onClick={() => setS(s + 1)}>{s === 4 ? 'Confirm & Submit' : 'Continue →'}</button>{s > 1 && <button className="btn alt" onClick={() => setS(s - 1)}>Back</button>}</div></>;
 }
 
 function Benef({ go }) {
@@ -70,10 +68,10 @@ function Benef({ go }) {
 
 function Invest({ go }) {
   const P = [['Premium Plan', 15, 10000, 12], ['Gold Plan', 20, 50000, 24]], [sel, setSel] = useState(null), [amt, setAmt] = useState(0), [ok, setOk] = useState(false);
-  return <><Top t="Investments" go={go} /><div className="pad"><div className="promo"><div><small>Glade Investments</small><br /><b style={{ fontSize: 20 }}>Grow Your Wealth with Glade</b><br /><small>Up to 15% Annual Return (projected)</small></div><span>🪙</span></div><span className="tag w">All figures simulated · projected ≠ earned</span>
+  return <><Top t="Investments" go={go} /><div className="pad"><div className="promo"><div><small>Glade Investments</small><br /><b style={{ fontSize: 20 }}>Grow Your Wealth with Glade</b><br /><small>Up to 15% Annual Return (projected)</small></div><span>🪙</span></div>
     <div className="row" style={{ border: 0 }}><b className="g">Investment Plans</b><a href="#">View All →</a></div>
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>{P.map(p => <div className="card" key={p[0]}><b>{p[0]}</b><br />{p[1]}% Annual Return<br /><small>Min: ₦{p[2].toLocaleString()}<br />Duration: {p[3]} Months</small><button className="btn sm" style={{ marginTop: 8, width: '100%' }} onClick={() => { setSel(p); setAmt(p[2]); setOk(false); }}>Invest Now</button></div>)}</div>
-    {sel && <div className="card"><b>{sel[0]}</b><Fld l="Amount (₦)" type="number" value={amt} onChange={e => setAmt(+e.target.value)} />Projected: ₦{Math.round(amt * sel[1] / 100).toLocaleString()} / yr<button className="btn" onClick={() => setOk(true)}>Confirm Investment</button>{ok && <p className="pos">✓ Simulated investment active. Withdrawal needs admin approval.</p>}</div>}</div></>;
+    {sel && <div className="card"><b>{sel[0]}</b><Fld l="Amount (₦)" type="number" value={amt} onChange={e => setAmt(+e.target.value)} />Projected: ₦{Math.round(amt * sel[1] / 100).toLocaleString()} / yr<button className="btn" onClick={() => setOk(true)}>Confirm Investment</button>{ok && <p className="pos">✓ Investment submitted. Withdrawal needs admin approval.</p>}</div>}</div></>;
 }
 
 function History({ go }) {
@@ -85,9 +83,9 @@ function History({ go }) {
 
 function Fx({ go }) {
   const [a, setA] = useState({ from: 'NGN', to: 'USD', amt: 500 }), [done, setDone] = useState(false), r = ratio(a.to, a.from);
-  return <><Top t="Currency Exchange" go={go} bell={false} /><div className="pad"><span className="tag w">Demonstration rates</span><Fld l="From" ic={FLAG[a.from]} value={a.from} onChange={e => setA({ ...a, from: e.target.value })} opts={CODES} /><Fld l="To" ic={FLAG[a.to]} value={a.to} onChange={e => setA({ ...a, to: e.target.value })} opts={CODES} /><Fld l="Amount" type="number" value={a.amt} onChange={e => setA({ ...a, amt: +e.target.value })} />
+  return <><Top t="Currency Exchange" go={go} bell={false} /><div className="pad"><Fld l="From" ic={FLAG[a.from]} value={a.from} onChange={e => setA({ ...a, from: e.target.value })} opts={CODES} /><Fld l="To" ic={FLAG[a.to]} value={a.to} onChange={e => setA({ ...a, to: e.target.value })} opts={CODES} /><Fld l="Amount" type="number" value={a.amt} onChange={e => setA({ ...a, amt: +e.target.value })} />
     <div style={{ display: 'flex', gap: 8 }}>{[100, 500, 1000].map(v => <button key={v} className="tag" style={{ flex: 1, padding: 9 }} onClick={() => setA({ ...a, amt: v })}>{v}</button>)}</div>
-    <div className="card" style={{ marginTop: 12 }}><small>You Get</small><div style={{ fontSize: 28, fontWeight: 800, color: 'var(--navy)' }}>{Math.max(0, a.amt * r).toFixed(2)} {a.to}</div><small>Rate: {r.toFixed(4)}</small></div><button className="btn" onClick={() => setDone(true)}>Exchange Now →</button>{done && <p className="pos">✓ Demo exchange recorded (simulated)</p>}</div></>;
+    <div className="card" style={{ marginTop: 12 }}><small>You Get</small><div style={{ fontSize: 28, fontWeight: 800, color: 'var(--navy)' }}>{Math.max(0, a.amt * r).toFixed(2)} {a.to}</div><small>Rate: {r.toFixed(4)}</small></div><button className="btn" onClick={() => setDone(true)}>Exchange Now →</button>{done && <p className="pos">✓ Exchange request submitted.</p>}</div></>;
 }
 
 function Receive({ go }) {
@@ -128,7 +126,7 @@ function Admin({ go }) {
   const pts = [20, 28, 22, 40, 36, 55, 48, 70, 62, 85], path = pts.map((p, i) => (i ? 'L' : 'M') + i * 40 + ',' + (100 - p)).join(' ');
   const rows = ['New customer registered · 2m ago', 'Withdrawal request pending · 5m ago', 'International transfer completed · 10m ago', 'Account verification approved · 12m ago'];
   return <div className="admin"><div className="side"><Logo sub="Admin Console" />{S.map(x => <button key={x} className={s === x ? 'on' : ''} onClick={() => setS(x)}>{x}</button>)}<button onClick={() => go('welcome')}>← Exit</button></div>
-    <div className="main"><div className="mtop"><h2>{s === 'Dashboard' ? 'Admin Dashboard' : s}</h2><span>Admin 👤</span></div><div className="demo" style={{ marginBottom: 12 }}>DEMO — mock data only</div>
+    <div className="main"><div className="mtop"><h2>{s === 'Dashboard' ? 'Admin Dashboard' : s}</h2><span>Admin 👤</span></div>
       {s === 'Dashboard' ? <><div className="stats">{[['👥', '12,540', 'Total Customers'], ['🛡', '11,890', 'Active Accounts'], ['⏳', '238', 'Pending Review'], ['💰', '₦2.5B', 'Total Transactions']].map(x => <div className="card" key={x[2]}><div className="av">{x[0]}</div><div><b>{x[1]}</b><small>{x[2]}</small></div></div>)}</div>
         <div className="two"><div className="card"><b>Recent Activities</b>{rows.map(r => <div className="row" key={r}>• {r}</div>)}</div><div className="card"><b>Transaction Overview</b><svg viewBox="0 0 360 110" width="100%"><path d={path + ' L360,110 L0,110 Z'} fill="#14a04f22" /><path d={path} stroke="#14a04f" strokeWidth="3" fill="none" /></svg><small>Jan Feb Mar Apr May Jun</small></div></div>
         <div className="card qa"><b>Quick Actions</b><br /><br />{[['Manage Customers', 'Customers'], ['Review Withdrawals', 'Withdrawals'], ['View Transactions', 'Transactions'], ['Card Management', 'Card Management'], ['View Audit Logs', 'Audit Logs']].map(q => <button key={q[0]} onClick={() => setS(q[1])}>{q[0]}</button>)}</div></> : s === 'Card Management' ? <AdminCards /> :
@@ -144,5 +142,5 @@ export default function App() {
   if (v === 'admin') return <Admin go={nav} />;
   const C = SCREENS[v] || HomeScreen;
   const N = [['home', 'home', 'Home'], ['cards', 'card', 'Cards'], ['history', 'swap', 'Transactions'], ['profile', 'user', 'Profile']];
-  return <div className="phone"><Banner /><C go={nav} />{v !== 'reg' && <div className="nav">{N.map(n => <button key={n[0]} className={v === n[0] ? 'on' : ''} onClick={() => (n[0] === 'cards' ? (location.hash = '#/cards') : nav(n[0]))}><Icon n={n[1]} s={21} /><span>{n[2]}</span></button>)}</div>}</div>;
+  return <div className="phone"><C go={nav} />{v !== 'reg' && <div className="nav">{N.map(n => <button key={n[0]} className={v === n[0] ? 'on' : ''} onClick={() => (n[0] === 'cards' ? (location.hash = '#/cards') : nav(n[0]))}><Icon n={n[1]} s={21} /><span>{n[2]}</span></button>)}</div>}</div>;
 }
