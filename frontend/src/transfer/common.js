@@ -3,15 +3,16 @@ import { supabase } from '../auth/supabase.js';
 export const CUR = {
   NGN: { flag: '🇳🇬', country: 'Nigeria', name: 'Nigerian Naira', sym: '₦' },
   GBP: { flag: '🇬🇧', country: 'United Kingdom', name: 'British Pound', sym: '£' },
+  GHS: { flag: '🇬🇭', country: 'Ghana', name: 'Ghanaian Cedi', sym: 'GH₵' },
   USD: { flag: '🇺🇸', country: 'United States', name: 'US Dollar', sym: '$' },
   EUR: { flag: '🇪🇺', country: 'Eurozone', name: 'Euro', sym: '€' },
   CAD: { flag: '🇨🇦', country: 'Canada', name: 'Canadian Dollar', sym: 'C$' },
 };
-export const ORDER = ['NGN', 'GBP', 'USD', 'EUR', 'CAD'];
+export const ORDER = ['NGN', 'GBP', 'USD', 'EUR', 'CAD', 'GHS'];
 
 // Licensed partner institution behind each currency account. Shown to customers as "Provided by ...".
 // Leave '' until the partner confirms its name and branding in writing. Nothing is shown while empty.
-export const PARTNER = { NGN: '', GBP: '', USD: '', EUR: '', CAD: '' };
+export const PARTNER = { NGN: '', GBP: '', USD: '', EUR: '', CAD: '', GHS: '' };
 
 // Countries Maplerad is reported to operate in that are NOT open yet (no accounts, no FX).
 // They show as "Coming soon" until the partner confirms accounts and the database supports the currency.
