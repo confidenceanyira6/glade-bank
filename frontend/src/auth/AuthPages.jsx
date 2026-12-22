@@ -83,20 +83,11 @@ const EXTRA = [
   ['date_of_birth', 'Date of birth', 'date', true],
   ['gender', 'Gender', ['Male', 'Female'], true],
   ['nationality', 'Nationality', ['Nigerian', 'Ghanaian', 'British', 'American', 'Other'], true],
-  ['occupation', 'Occupation', ['Employed', 'Self-employed', 'Student', 'Unemployed', 'Retired'], true],
   ['country_of_residence', 'Country of residence', [['NG', 'Nigeria'], ['GH', 'Ghana'], ['GB', 'United Kingdom'], ['US', 'United States']], true],
-  ['state', 'State / Province', 'text', true],
-  ['city', 'City', 'text', true],
-  ['postal_code', 'Postal code'],
-  ['address', 'Residential address', 'text', true],
-  ['kin_name', 'Next of kin: full name', 'text', true],
-  ['kin_email', 'Next of kin: email', 'email'],
-  ['kin_phone', 'Next of kin: phone', 'tel', true],
-  ['kin_relationship', 'Next of kin: relationship', 'text', true],
 ];
 
 export function Signup() {
-  const [f, setF] = useState({ name: '', email: '', phone: '', password: '', confirm: '', agree: false });
+  const [f, setF] = useState({ name: '', email: '', phone: '', password: '' });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [ok, setOk] = useState(false);
@@ -115,11 +106,10 @@ export function Signup() {
     e.preventDefault();
     if (!f.name.trim()) return setMsg('Enter your full name.');
     if (!f.email) return setMsg('Enter your email.');
+    if (!f.phone.trim()) return setMsg('Enter your phone number.');
     const missing = EXTRA.find(([k, , , req]) => req && !(f[k] || '').trim());
     if (missing) return setMsg('Fill in: ' + missing[1] + '.');
     if (f.password.length < 6) return setMsg('Password must be at least 6 characters.');
-    if (f.password !== f.confirm) return setMsg('Passwords do not match.');
-    if (!f.agree) return setMsg('Accept the terms to continue.');
     setBusy(true); setMsg('');
 
     const free = await emailIsFree(f.email.trim());
@@ -163,8 +153,6 @@ export function Signup() {
           ? <Select key={k} label={label} options={type} value={f[k] || ''} onChange={set(k)} />
           : <Input key={k} label={label} type={type || 'text'} value={f[k] || ''} onChange={set(k)} />)}
         <Password label="Password" autoComplete="new-password" placeholder="At least 6 characters" value={f.password} onChange={set('password')} />
-        <Password label="Confirm password" autoComplete="new-password" placeholder="Repeat password" value={f.confirm} onChange={set('confirm')} />
-        <label className="op-check"><input type="checkbox" checked={f.agree} onChange={set('agree')} /><span>I agree to the Terms and Privacy Policy</span></label>
         <button className="op-btn" disabled={busy}>{busy ? 'Creating account...' : 'Sign up'}</button>
         {msg && <p className="op-err" role="alert">{msg}</p>}
       </form>
