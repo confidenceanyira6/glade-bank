@@ -1,26 +1,30 @@
 import React, { useEffect, useState } from 'react';
 import { Icon } from './icons.jsx';
-import { CUR, loadAccounts, loadSettings } from '../transfer/common.js';
+import { CUR, loadAccounts } from '../transfer/common.js';
 import './mybank.css';
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 const hash = (h) => () => { location.hash = h; };
-const num = (n, c) => (CUR[c] ? CUR[c].sym : '') + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2 });
+const num = (n, c) => (CUR[c] ? CUR[c].sym : '') + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// The account's home currency follows the country selected during signup.
+const COUNTRY_CURRENCY = { NG: 'NGN', GH: 'GHS', GB: 'GBP', US: 'USD' };
 
 /** Customer home. Shows only the signed-in user's real accounts. If the user has no account yet it shows a zero balance, never sample data. */
 export default function MyBankHome({ go, tx = [], money = (n) => n }) {
   const [hide, setHide] = useState(false);
   const [copied, setCopied] = useState(false);
   const [real, setReal] = useState(null);
-  const [base, setBase] = useState('NGN');
   useEffect(() => {
     loadAccounts().then(r => { if (r && r.user) setReal(r); });
-    loadSettings().then(s => { if (s) setBase(s.base_currency); });
   }, []);
 
   const accounts = real && real.accounts ? real.accounts : [];
-  // The main account is the one in the user's chosen main currency (Profile > Currency Preferences).
-  const main = accounts.length ? (accounts.find(a => a.currency === base) || accounts.find(a => a.currency === 'NGN') || accounts[0]) : null;
+  const residence = real && real.user && real.user.user_metadata && real.user.user_metadata.country_of_residence;
+  const preferredCurrency = COUNTRY_CURRENCY[residence] || 'NGN';
+  // Show the account matching the country selected at signup; do not silently substitute another currency.
+  const main = accounts.find(a => a.currency === preferredCurrency) || null;
+  const displayCurrency = main ? main.currency : preferredCurrency;
   const others = accounts.filter(a => a !== main);
   const number = main ? main.account_number : null;
   const full = real && real.user && real.user.user_metadata && real.user.user_metadata.full_name;
@@ -49,11 +53,11 @@ export default function MyBankHome({ go, tx = [], money = (n) => n }) {
       </div>
 
       <div className="mb-bal">
-        <span className="lab">{main && CUR[main.currency] ? `${CUR[main.currency].country} balance` : 'Total Balance'}
+        <span className="lab">{CUR[displayCurrency] ? `${CUR[displayCurrency].country} balance` : `${({ GHS: 'Ghana' }[displayCurrency] || 'Total')} balance`}
           <button onClick={() => setHide(!hide)} aria-label={hide ? 'Show balance' : 'Hide balance'}><Icon n={hide ? 'eyeoff' : 'eye'} s={16} /></button>
         </span>
-        <b>{hide ? '•••••••' : main ? num(main.balance, main.currency) : '₦0.00'}</b>
-        <span className="mb-chip">{main ? main.currency : 'NGN'} Account</span><span className="mb-chip">{main ? main.bank_name : 'No account yet'}</span>
+        <b>{hide ? '•••••••' : num(main ? main.balance : 0, displayCurrency)}</b>
+        <span className="mb-chip">{displayCurrency} Account</span><span className="mb-chip">{main ? main.bank_name : 'No account yet'}</span>
         <div className="mb-acct">
           <div><small>Account number</small><b>{number || 'Available after verification'}</b></div>
           {number && <button className="mb-copy" onClick={copy}><Icon n={copied ? 'check' : 'copy'} s={14} />{copied ? 'Copied' : 'Copy'}</button>}
