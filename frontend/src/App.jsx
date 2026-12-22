@@ -28,15 +28,19 @@ function Welcome({ go }) {
 }
 
 function Register({ go }) {
-  const [s, setS] = useState(1);
-  const L = ['Personal', 'Address', 'Verify'];
-  return <><Top t="Create Your Account" go={go} to="welcome" bell={false} /><div className="pad"><p style={{ textAlign: 'center', color: 'var(--mut)', margin: 0 }}>Join Glade today</p><Steps n={s} t={3} /><p style={{ textAlign: 'center', fontSize: 12, margin: '-8px 0 8px' }}>{L[s - 1]}</p>
-    {s === 1 && <><b>Personal Information</b><Fld l="First Name *" ic="👤" /><Fld l="Middle Name" ic="👤" /><Fld l="Last Name *" ic="👤" /><Fld l="Email Address *" ic="✉" type="email" /><Fld l="Phone Number *" ic="📞" /><Fld l="Date of Birth" ic="📅" type="date" /><Fld l="Gender" ic="⚥" opts={['Select Gender', 'Male', 'Female']} /><Fld l="Nationality" ic="🇳🇬" opts={['Nigeria', 'Ghana', 'UK', 'USA']} /><Fld l="Occupation" ic="💼" opts={['Select Occupation', 'Employed', 'Self-employed', 'Student']} /></>}
-    {s === 2 && <><b>Address</b><Fld l="Country" opts={['Nigeria', 'USA', 'UK']} /><Fld l="State / Province" /><Fld l="City" /><Fld l="Postal code" /><Fld l="Residential address" /><b>Next of kin</b><Fld l="Full name" /><Fld l="Email" /><Fld l="Phone" /><Fld l="Relationship" /></>}
-    {s === 3 && <><div style={{ textAlign: 'center' }}><div style={{ fontSize: 44 }}>🛡</div><b style={{ fontSize: 20 }}>NIN & BVN Enrollment</b><p style={{ color: 'var(--mut)' }}>Complete your identity verification</p></div>
-      <button className="opt"><span style={{ fontSize: 30 }}>🪪</span><span><b>NIN</b><small>National Identification Number — Link your NIN</small></span></button><button className="opt"><span style={{ fontSize: 30 }}>🖐</span><span><b>BVN</b><small>Bank Verification Number — Link your BVN</small></span></button>
-      <p style={{ textAlign: 'center', color: 'var(--mut)' }}>Or upload your documents</p><label className="up"><div style={{ fontSize: 26 }}>☁</div>Upload ID Document<br /><small>(JPG, PNG, PDF)</small><input type="file" hidden /></label><Fld l="Profile photograph" type="file" /><small style={{ color: 'var(--mut)' }}>🔒 Your information is secure and protected</small></>}
-    <button className="btn" onClick={() => (s < 3 ? setS(s + 1) : go('home'))}>{s < 3 ? 'Next Step →' : 'Continue →'}</button>{s > 1 && <button className="btn alt" onClick={() => setS(s - 1)}>Back</button>}</div></>;
+  return <><Top t="Create Your Account" go={go} to="welcome" bell={false} /><div className="pad"><p style={{ textAlign: 'center', color: 'var(--mut)', margin: 0 }}>Join Glade today</p>
+    <b>Personal Information</b>
+    <Fld l="Full name (as on your ID) *" ic="👤" autoComplete="name" />
+    <Fld l="Email *" ic="✉" type="email" autoComplete="email" />
+    <Fld l="Phone number *" ic="📞" type="tel" autoComplete="tel" />
+    <Fld l="Middle name" ic="👤" autoComplete="additional-name" />
+    <Fld l="Date of birth" ic="📅" type="date" />
+    <Fld l="Gender" ic="⚥" opts={['Select', 'Male', 'Female', 'Other']} />
+    <Fld l="Nationality" ic="🌍" />
+    <Fld l="Country of residence" ic="🏠" />
+    <Fld l="Password *" ic="🔒" type="password" autoComplete="new-password" />
+    <button className="btn" onClick={() => go('home')}>Create Account →</button>
+  </div></>;
 }
 
 // Customer home now lives in ./mybank/MyBankHome.jsx (MyBank layout: account number, quick actions, international accounts).
